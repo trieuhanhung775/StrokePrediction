@@ -1,0 +1,367 @@
+
+{% extends "base.html" %}
+
+{% block title %}Bác sĩ | Stroke Prediction{% endblock %}
+{% block page_heading %}Thông tin bác sĩ{% endblock %}
+
+{% block content %}
+
+<!-- GIỚI THIỆU -->
+<div class="welcome-panel">
+    <div>
+        <span class="eyebrow">STROKE PREDICTION</span>
+        <h2>Thông tin chuyên gia y tế</h2>
+        <p>
+            Tham khảo thông tin chuyên môn và gửi nhận xét
+            về các hồ sơ được giới thiệu trên hệ thống.
+        </p>
+    </div>
+
+    <div class="welcome-icon">
+        <i class="bi bi-hospital"></i>
+    </div>
+</div>
+
+<!-- DANH SÁCH BÁC SĨ -->
+<div class="content-card mt-4">
+
+    <div class="section-heading">
+        <div>
+            <h4>Danh sách bác sĩ</h4>
+            <p>Thông tin và đánh giá từ người dùng.</p>
+        </div>
+
+        <span class="doctor-count">
+            {{ doctors|length }} hồ sơ
+        </span>
+    </div>
+
+    <div class="row g-4 mt-1">
+
+        {% for doctor in doctors %}
+
+        <div class="col-md-6">
+
+            <div class="doctor-card">
+
+                <!-- THÔNG TIN -->
+                <div class="doctor-profile">
+
+                    <div class="doctor-avatar">
+                        {% if doctor.avatar %}
+                            <img src="{{ doctor.avatar }}"
+                                 alt="Ảnh {{ doctor.name }}">
+                        {% else %}
+                            <i class="bi bi-person-badge"></i>
+                        {% endif %}
+                    </div>
+
+                    <div class="doctor-info">
+                        <span class="doctor-label">
+                            HỒ SƠ CHUYÊN MÔN
+                        </span>
+
+                        <h5>{{ doctor.name }}</h5>
+
+                        <p class="doctor-specialty">
+                            <i class="bi bi-heart-pulse me-1"></i>
+                            {{ doctor.specialty }}
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="doctor-divider"></div>
+
+                <!-- NƠI CÔNG TÁC -->
+                <div class="doctor-detail">
+                    <i class="bi bi-hospital"></i>
+                    <div>
+                        <small>Nơi công tác</small>
+                        <p>{{ doctor.workplace or 'Chưa cập nhật' }}</p>
+                    </div>
+                </div>
+
+                <!-- GIỚI THIỆU -->
+                <div class="doctor-description">
+                    <p>{{ doctor.description or 'Chưa có thông tin giới thiệu.' }}</p>
+                </div>
+
+                <!-- ĐÁNH GIÁ -->
+                <div class="doctor-review-area">
+
+                    <h6>
+                        <i class="bi bi-chat-square-heart me-2"></i>
+                        Gửi đánh giá
+                    </h6>
+
+                    <form method="POST"
+                          action="{{ url_for('review_doctor', doctor_id=doctor.id) }}"
+                          class="review-form">
+
+                        <div class="form-group">
+                            <label class="form-label" for="rating-{{ doctor.id }}">
+                                Mức độ hài lòng
+                            </label>
+
+                            <select
+                                name="rating"
+                                id="rating-{{ doctor.id }}"
+                                class="form-select"
+                                required
+                            >
+                                <option value="">Chọn mức đánh giá</option>
+                                <option value="5">★★★★★ - Rất tốt</option>
+                                <option value="4">★★★★☆ - Tốt</option>
+                                <option value="3">★★★☆☆ - Bình thường</option>
+                                <option value="2">★★☆☆☆ - Chưa tốt</option>
+                                <option value="1">★☆☆☆☆ - Kém</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label class="form-label"
+                                   for="content-{{ doctor.id }}">
+                                Nhận xét
+                            </label>
+
+                            <textarea
+                                name="content"
+                                id="content-{{ doctor.id }}"
+                                class="form-control"
+                                rows="3"
+                                maxlength="1000"
+                                placeholder="Chia sẻ nhận xét của bạn..."
+                                required
+                            ></textarea>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary doctor-submit mt-3">
+                            <i class="bi bi-send me-2"></i>
+                            Gửi đánh giá
+                        </button>
+
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+        {% else %}
+
+        <div class="col-12">
+            <div class="empty-state">
+                <i class="bi bi-person-lines-fill"></i>
+                <h5>Chưa có thông tin bác sĩ</h5>
+                <p>Danh sách hồ sơ sẽ được cập nhật khi có dữ liệu.</p>
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+
+<!-- LƯU Ý -->
+<div class="medical-note mt-4">
+    <i class="bi bi-info-circle-fill"></i>
+    <span>
+        Thông tin bác sĩ hiện có thể là dữ liệu minh họa phục vụ
+        xây dựng và kiểm thử website, không phải danh sách xác nhận
+        của cơ sở y tế. Vui lòng xác minh thông tin trước khi liên hệ
+        hoặc sử dụng dịch vụ y tế.
+    </span>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.doctor-count {
+    padding: 8px 13px;
+    border-radius: 20px;
+    background: #edf5ff;
+    color: #2675d8;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.doctor-card {
+    height: 100%;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 15px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.doctor-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(30, 64, 100, 0.08);
+}
+
+.doctor-profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.doctor-avatar {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #edf5ff;
+    color: #2675d8;
+    font-size: 34px;
+}
+
+.doctor-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.doctor-label {
+    color: #8a9bb0;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.doctor-info h5 {
+    margin: 5px 0;
+    color: #243b53;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.doctor-specialty {
+    margin: 0;
+    color: #2675d8;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.doctor-divider {
+    height: 1px;
+    margin: 20px 0;
+    background: #edf1f5;
+}
+
+.doctor-detail {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.doctor-detail > i {
+    color: #2675d8;
+    font-size: 19px;
+    margin-top: 2px;
+}
+
+.doctor-detail small {
+    color: #8a9bb0;
+    font-size: 12px;
+}
+
+.doctor-detail p {
+    margin: 3px 0 0;
+    color: #34465a;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.doctor-description {
+    margin-top: 16px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.doctor-description p {
+    margin-bottom: 0;
+}
+
+.doctor-review-area {
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 12px;
+    background: #f7f9fc;
+}
+
+.doctor-review-area h6 {
+    margin-bottom: 16px;
+    color: #243b53;
+    font-weight: 700;
+}
+
+.doctor-review-area h6 i {
+    color: #2675d8;
+}
+
+.doctor-review-area .form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #34465a;
+}
+
+.doctor-review-area .form-control,
+.doctor-review-area .form-select {
+    min-height: 44px;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.doctor-review-area textarea {
+    resize: vertical;
+}
+
+.doctor-submit {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 9px;
+    font-weight: 600;
+}
+
+.medical-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: #fff8e8;
+    color: #805b16;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.medical-note i {
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 576px) {
+    .doctor-card {
+        padding: 17px;
+    }
+
+    .doctor-avatar {
+        width: 62px;
+        height: 62px;
+        font-size: 28px;
+    }
+
+    .doctor-info h5 {
+        font-size: 16px;
+    }
+}
+</style>
+{% endblock %}

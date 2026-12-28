@@ -1,0 +1,30 @@
+<CodeBlock language="gitignore" editable>
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+Virtual environment
+venv/
+.venv/
+env/
+Environment variables and secrets
+.env
+.env.*
+!.env.example
+Database
+instance/
+*.sqlite
+*.sqlite3
+*.db
+IDE
+.vscode/
+.idea/
+System
+.DS_Store
+Thumbs.db
+Logs
+*.log
+Temporary files
+*.tmp
+</CodeBlock>

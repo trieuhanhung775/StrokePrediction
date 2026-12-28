@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Tổng quan | Stroke Prediction{% endblock %}
+{% block page_heading %}Tổng quan{% endblock %}
+
+{% block content %}
+<div class="welcome-panel">
+    <div>
+        <span class="eyebrow">STROKE PREDICTION</span>
+        <h2>Xin chào, {{ current_user.name }}!</h2>
+        <p>Chủ động theo dõi sức khỏe và tìm hiểu nguy cơ đột quỵ của bạn.</p>
+        <a href="{{ url_for('predict') }}" class="btn btn-primary mt-2">
+            <i class="bi bi-activity me-2"></i>Thực hiện dự đoán
+        </a>
+    </div>
+    <div class="welcome-icon"><i class="bi bi-heart-pulse"></i></div>
+</div>
+
+<div class="row g-3 mt-2">
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-clipboard2-pulse"></i></div>
+            <div>
+                <p>Tổng số lần dự đoán</p>
+                <h3>{{ total }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-shield-check"></i></div>
+            <div>
+                <p>Trạng thái mô hình</p>
+                <h3 class="stat-status">
+                    {% if model_ready %}
+    Đã tải mô hình
+{% else %}
+    Chưa có mô hình
+{% endif %}
+                </h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-card mt-4">
+    <div class="section-heading">
+        <div>
+            <h4>Lịch sử dự đoán gần đây</h4>
+            <p>Các lần dự đoán gần nhất của bạn</p>
+        </div>
+        <a href="{{ url_for('history') }}" class="text-link">Xem tất cả</a>
+    </div>
+
+    {% if recent %}
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Thời gian</th>
+                    <th>Tuổi</th>
+                    <th>Kết quả</th>
+                    <th>Xác suất mô hình</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in recent %}
+                <tr>
+                    <td>{{ item.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>{{ item.age }}</td>
+                    <td>{{ item.risk_label }}</td>
+                    <td>
+                        {% if item.risk_probability is not none %}
+                            {{ "%.1f"|format(item.risk_probability * 100) }}%
+                        {% else %}
+                            Chưa có
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-clipboard-data"></i>
+        <h5>Bạn chưa có dữ liệu dự đoán</h5>
+        <p>Hãy thực hiện dự đoán đầu tiên để lưu lại lịch sử.</p>
+        <a href="{{ url_for('predict') }}" class="btn btn-primary">Bắt đầu ngay</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="content-card mt-4">
+    <h4 class="mb-3">Các chức năng chính</h4>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <a class="feature-link" href="{{ url_for('predict') }}">
+                <i class="bi bi-activity"></i>
+                <strong>Dự đoán nguy cơ</strong>
+                <span>Nhập thông tin sức khỏe để phân tích.</span>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="feature-link" href="{{ url_for('assistant') }}">
+                <i class="bi bi-chat-dots"></i>
+                <strong>Trợ lý sức khỏe</strong>
+                <span>Tìm hiểu thông tin về đột quỵ.</span>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="feature-link" href="{{ url_for('knowledge') }}">
+                <i class="bi bi-book"></i>
+                <strong>Kiến thức y tế</strong>
+                <span>Nhận biết dấu hiệu và cách phòng ngừa.</span>
+            </a>
+        </div>
+    </div>
+</div>
+<div class="medical-notice mt-4">
+    <i class="bi bi-info-circle"></i>
+    Kết quả dự đoán chỉ phục vụ mục đích nghiên cứu và tham khảo,
+    không thay thế việc thăm khám hoặc chẩn đoán của bác sĩ.
+</div>
+{% endblock %}

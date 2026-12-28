@@ -1,0 +1,690 @@
+
+{% extends "base.html" %}
+
+{% block title %}Kiến thức đột quỵ | Stroke Prediction{% endblock %}
+{% block page_heading %}Kiến thức về đột quỵ{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<div class="knowledge-hero">
+    <div class="knowledge-hero-content">
+        <span class="eyebrow">STROKE PREDICTION · HEALTH KNOWLEDGE</span>
+
+        <h2>Hiểu đúng về đột quỵ<br>Chủ động bảo vệ sức khỏe</h2>
+
+        <p>
+            Trang bị kiến thức về nguyên nhân, dấu hiệu cảnh báo
+            và cách phòng ngừa đột quỵ cho bản thân và gia đình.
+        </p>
+
+        <a href="#stroke-signs" class="knowledge-hero-btn">
+            Tìm hiểu ngay
+            <i class="bi bi-arrow-down"></i>
+        </a>
+    </div>
+
+    <div class="knowledge-hero-icon">
+        <i class="bi bi-heart-pulse"></i>
+        <span>Chủ động phòng ngừa</span>
+    </div>
+</div>
+
+<!-- GIỚI THIỆU -->
+<div class="knowledge-section-heading">
+    <div>
+        <span class="eyebrow">KIẾN THỨC CƠ BẢN</span>
+        <h3>Những điều bạn cần biết</h3>
+        <p>Hiểu rõ về đột quỵ để nhận biết và phòng ngừa hiệu quả.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- ĐỘT QUỴ LÀ GÌ -->
+    <div class="col-md-6">
+        <div class="knowledge-card">
+            <div class="knowledge-icon blue-icon">
+                <i class="bi bi-heart-pulse"></i>
+            </div>
+
+            <h4>Đột quỵ là gì?</h4>
+
+            <p>
+                Đột quỵ xảy ra khi nguồn cung cấp máu cho một phần não
+                bị gián đoạn hoặc khi mạch máu trong não bị vỡ.
+                Điều này khiến tế bào não thiếu oxy và có thể bị tổn thương.
+            </p>
+
+            <div class="knowledge-highlight">
+                <i class="bi bi-info-circle"></i>
+                Đột quỵ là tình trạng cấp cứu y tế cần được xử lý nhanh chóng.
+            </div>
+        </div>
+    </div>
+
+    <!-- PHÂN LOẠI -->
+    <div class="col-md-6">
+        <div class="knowledge-card">
+            <div class="knowledge-icon purple-icon">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+
+            <h4>Các loại đột quỵ</h4>
+
+            <div class="stroke-type">
+                <strong>Đột quỵ thiếu máu não</strong>
+                <p>
+                    Xảy ra khi mạch máu cung cấp máu cho não bị tắc nghẽn,
+                    thường do cục máu đông.
+                </p>
+            </div>
+
+            <div class="stroke-type">
+                <strong>Đột quỵ xuất huyết não</strong>
+                <p>
+                    Xảy ra khi mạch máu trong não bị vỡ,
+                    khiến máu chảy vào mô não hoặc khu vực xung quanh.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- YẾU TỐ NGUY CƠ -->
+    <div class="col-md-6">
+        <div class="knowledge-card">
+            <div class="knowledge-icon orange-icon">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+
+            <h4>Yếu tố nguy cơ</h4>
+
+            <ul class="knowledge-list">
+                <li>Huyết áp cao.</li>
+                <li>Bệnh tim mạch và tiểu đường.</li>
+                <li>Hút thuốc lá.</li>
+                <li>Thừa cân, ít vận động.</li>
+                <li>Chế độ ăn uống thiếu lành mạnh.</li>
+                <li>Tuổi tác và tiền sử gia đình.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- PHÒNG NGỪA -->
+    <div class="col-md-6">
+        <div class="knowledge-card">
+            <div class="knowledge-icon green-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+            <h4>Cách phòng ngừa</h4>
+
+            <ul class="knowledge-list">
+                <li>Kiểm tra và kiểm soát huyết áp.</li>
+                <li>Kiểm soát đường huyết và cholesterol.</li>
+                <li>Không hút thuốc lá.</li>
+                <li>Ăn uống cân bằng, hạn chế muối.</li>
+                <li>Duy trì vận động thể chất thường xuyên.</li>
+                <li>Khám sức khỏe định kỳ.</li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+<!-- DẤU HIỆU FAST -->
+<div class="knowledge-section-heading mt-5" id="stroke-signs">
+    <div>
+        <span class="eyebrow">NHẬN BIẾT SỚM</span>
+        <h3>Quy tắc FAST nhận biết đột quỵ</h3>
+        <p>
+            FAST là cách ghi nhớ một số dấu hiệu cảnh báo đột quỵ thường gặp.
+        </p>
+    </div>
+</div>
+
+<div class="fast-container">
+
+    <div class="fast-card">
+        <div class="fast-letter">F</div>
+        <div>
+            <h4>Face – Khuôn mặt</h4>
+            <p>
+                Mặt đột ngột bị lệch, méo miệng hoặc một bên mặt bị xệ.
+            </p>
+        </div>
+    </div>
+
+    <div class="fast-card">
+        <div class="fast-letter">A</div>
+        <div>
+            <h4>Arms – Cánh tay</h4>
+            <p>
+                Một bên tay hoặc chân đột ngột yếu, tê hoặc khó cử động.
+            </p>
+        </div>
+    </div>
+
+    <div class="fast-card">
+        <div class="fast-letter">S</div>
+        <div>
+            <h4>Speech – Lời nói</h4>
+            <p>
+                Nói khó, nói không rõ hoặc không hiểu được lời người khác.
+            </p>
+        </div>
+    </div>
+
+    <div class="fast-card">
+        <div class="fast-letter">T</div>
+        <div>
+            <h4>Time – Thời gian</h4>
+            <p>
+                Gọi cấp cứu 115 ngay lập tức khi xuất hiện dấu hiệu nghi ngờ.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<!-- XỬ LÝ KHI NGHI NGỜ -->
+<div class="knowledge-section-heading mt-5">
+    <div>
+        <span class="eyebrow">HÀNH ĐỘNG KỊP THỜI</span>
+        <h3>Cần làm gì khi nghi ngờ đột quỵ?</h3>
+        <p>
+            Không tự xử lý tại nhà hoặc chờ triệu chứng tự biến mất.
+        </p>
+    </div>
+</div>
+
+<div class="emergency-steps">
+
+    <div class="emergency-step">
+        <div class="step-number">01</div>
+        <div>
+            <h4>Gọi cấp cứu 115</h4>
+            <p>
+                Thông báo tình trạng người bệnh và địa điểm cần hỗ trợ.
+            </p>
+        </div>
+    </div>
+
+    <div class="emergency-step">
+        <div class="step-number">02</div>
+        <div>
+            <h4>Ghi nhớ thời điểm khởi phát</h4>
+            <p>
+                Ghi lại thời điểm xuất hiện triệu chứng hoặc thời điểm
+                cuối cùng người bệnh còn bình thường.
+            </p>
+        </div>
+    </div>
+
+    <div class="emergency-step">
+        <div class="step-number">03</div>
+        <div>
+            <h4>Đảm bảo an toàn cho người bệnh</h4>
+            <p>
+                Ở bên cạnh, theo dõi tình trạng và làm theo hướng dẫn
+                của nhân viên cấp cứu.
+            </p>
+        </div>
+    </div>
+
+    <div class="emergency-step">
+        <div class="step-number">04</div>
+        <div>
+            <h4>Không tự ý dùng thuốc</h4>
+            <p>
+                Không cho ăn uống, không tự ý sử dụng thuốc
+                và không tự lái xe đưa người bệnh đi cấp cứu.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<!-- CẢNH BÁO -->
+<div class="emergency-panel mt-5">
+    <div class="emergency-panel-icon">
+        <i class="bi bi-telephone-fill"></i>
+    </div>
+
+    <div>
+        <span>CẢNH BÁO KHẨN CẤP</span>
+        <h3>Nghi ngờ đột quỵ? Gọi 115 ngay!</h3>
+        <p>
+            Mỗi phút đều quan trọng. Không trì hoãn việc cấp cứu
+            để chờ kết quả dự đoán từ website.
+        </p>
+    </div>
+</div>
+
+<div class="knowledge-disclaimer">
+    <i class="bi bi-info-circle"></i>
+    <p>
+        Nội dung trên được cung cấp nhằm mục đích giáo dục và tham khảo.
+        Thông tin không thay thế việc thăm khám, chẩn đoán hoặc điều trị
+        của nhân viên y tế.
+    </p>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.knowledge-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    padding: 38px;
+    border-radius: 18px;
+    background: linear-gradient(120deg, #eaf3ff, #f5f9ff);
+}
+
+.knowledge-hero-content {
+    max-width: 650px;
+}
+
+.knowledge-hero .eyebrow,
+.knowledge-section-heading .eyebrow {
+    color: #2675d8;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.knowledge-hero h2 {
+    margin: 14px 0;
+    color: #203b5a;
+    font-size: clamp(25px, 4vw, 34px);
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.knowledge-hero p {
+    max-width: 560px;
+    color: #60758d;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.knowledge-hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 12px 19px;
+    border-radius: 9px;
+    background: #2675d8;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.knowledge-hero-btn:hover {
+    background: #155fb9;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.knowledge-hero-icon {
+    width: 160px;
+    height: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 12px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #2675d8;
+    box-shadow: 0 10px 35px rgba(38, 117, 216, 0.1);
+}
+
+.knowledge-hero-icon i {
+    font-size: 58px;
+}
+
+.knowledge-hero-icon span {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.knowledge-section-heading {
+    margin: 35px 0 20px;
+}
+
+.knowledge-section-heading h3 {
+    margin: 8px 0;
+    color: #263d56;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.knowledge-section-heading p {
+    margin: 0;
+    color: #8291a5;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.knowledge-card {
+    height: 100%;
+    padding: 25px;
+    border: 1px solid #edf1f5;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(30, 60, 90, 0.035);
+    transition: 0.2s;
+}
+
+.knowledge-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(30, 60, 90, 0.08);
+}
+
+.knowledge-icon {
+    width: 49px;
+    height: 49px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 17px;
+    border-radius: 13px;
+    font-size: 23px;
+}
+
+.blue-icon {
+    background: #eaf3ff;
+    color: #2675d8;
+}
+
+.purple-icon {
+    background: #f1edff;
+    color: #8062d8;
+}
+
+.orange-icon {
+    background: #fff2e6;
+    color: #e58a35;
+}
+
+.green-icon {
+    background: #e9f8f1;
+    color: #239b70;
+}
+
+.knowledge-card h4 {
+    margin-bottom: 12px;
+    color: #293e55;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.knowledge-card p,
+.knowledge-list {
+    margin-bottom: 0;
+    color: #66788d;
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.knowledge-list {
+    padding-left: 20px;
+}
+
+.knowledge-list li {
+    padding: 3px 0;
+}
+
+.knowledge-highlight {
+    display: flex;
+    gap: 9px;
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 9px;
+    background: #edf5ff;
+    color: #326cae;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.knowledge-highlight i {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.stroke-type {
+    padding: 12px 0;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.stroke-type:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.stroke-type strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #38536e;
+    font-size: 14px;
+}
+
+.stroke-type p {
+    font-size: 13px;
+}
+
+.fast-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.fast-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid #edf1f5;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.fast-letter {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #eaf3ff;
+    color: #2675d8;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.fast-card h4 {
+    margin: 2px 0 7px;
+    color: #2c435b;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.fast-card p {
+    margin: 0;
+    color: #718197;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.emergency-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.emergency-step {
+    display: flex;
+    gap: 15px;
+    padding: 20px;
+    border-radius: 13px;
+    background: #fff;
+    border: 1px solid #edf1f5;
+}
+
+.step-number {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #fff1ed;
+    color: #dc684f;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.emergency-step h4 {
+    margin: 2px 0 7px;
+    color: #344a60;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.emergency-step p {
+    margin: 0;
+    color: #718197;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.emergency-panel {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 25px;
+    border-radius: 15px;
+    background: #fff1ef;
+    border: 1px solid #ffdfda;
+}
+
+.emergency-panel-icon {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 15px;
+    background: #ffe0dc;
+    color: #d94f42;
+    font-size: 27px;
+}
+
+.emergency-panel span {
+    color: #d94f42;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.emergency-panel h3 {
+    margin: 5px 0;
+    color: #9e352d;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.emergency-panel p {
+    margin: 0;
+    color: #a45c55;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.knowledge-disclaimer {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    background: #f5f8fc;
+    color: #728197;
+}
+
+.knowledge-disclaimer i {
+    margin-top: 3px;
+    color: #6485a8;
+}
+
+.knowledge-disclaimer p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+    .knowledge-hero {
+        padding: 25px;
+    }
+
+    .knowledge-hero-icon {
+        width: 110px;
+        height: 110px;
+    }
+
+    .knowledge-hero-icon i {
+        font-size: 40px;
+    }
+
+    .fast-container,
+    .emergency-steps {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .knowledge-hero {
+        padding: 22px;
+    }
+
+    .knowledge-hero-icon {
+        display: none;
+    }
+
+    .knowledge-hero h2 {
+        font-size: 25px;
+    }
+
+    .knowledge-section-heading h3 {
+        font-size: 20px;
+    }
+
+    .emergency-panel {
+        align-items: flex-start;
+        padding: 18px;
+    }
+
+    .emergency-panel-icon {
+        width: 45px;
+        height: 45px;
+        font-size: 21px;
+    }
+
+    .emergency-panel h3 {
+        font-size: 18px;
+    }
+}
+</style>
+{% endblock %}

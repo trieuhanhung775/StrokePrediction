@@ -1,0 +1,300 @@
+
+{% extends "base.html" %}
+
+{% block title %}Đăng ký |Stroke Prediction{% endblock %}
+
+{% block auth_content %}
+<div class="auth-page">
+
+    <!-- CỘT BÊN TRÁI -->
+    <div class="auth-left">
+
+        <a href="{{ url_for('index') }}" class="auth-brand">
+            <span class="auth-brand-icon">
+                <i class="bi bi-heart-pulse-fill"></i>
+            </span>
+            <span>Stroke Prediction</span>
+        </a>
+
+        <div class="auth-illustration">
+            <div class="auth-circle circle-one"></div>
+            <div class="auth-circle circle-two"></div>
+
+            <div class="medical-card">
+                <i class="bi bi-person-plus-fill"></i>
+
+                <span>JOIN STROKE PREDICTION</span>
+
+                <strong>Bắt đầu hành trình chăm sóc sức khỏe</strong>
+
+                <p>
+                    Tạo tài khoản để lưu lịch sử dự đoán,
+                    theo dõi thông tin và tìm hiểu kiến thức
+                    phòng ngừa đột quỵ.
+                </p>
+
+                <div class="medical-line"></div>
+
+                <div class="medical-stats">
+                    <span>
+                        <i class="bi bi-heart-pulse"></i>
+                        Quan tâm sức khỏe
+                    </span>
+
+                    <span>
+                        <i class="bi bi-person-check"></i>
+                        Tài khoản cá nhân
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-left-footer">
+            Hệ thống hỗ trợ dự đoán nguy cơ đột quỵ
+        </div>
+
+    </div>
+
+    <!-- CỘT BÊN PHẢI -->
+    <div class="auth-right">
+
+        <div class="auth-form-wrapper">
+
+            <div class="auth-mobile-brand">
+                <i class="bi bi-heart-pulse-fill"></i>
+                Stroke Prediction
+            </div>
+
+            <div class="auth-heading">
+                <span class="auth-eyebrow">
+                    TẠO TÀI KHOẢN MỚI
+                </span>
+
+                <h1>Đăng ký</h1>
+
+                <p>
+                    Điền thông tin bên dưới để tạo tài khoản Stroke Care.
+                </p>
+            </div>
+
+            <!-- THÔNG BÁO -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="auth-alert">
+                            <i class="bi bi-info-circle"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- FORM ĐĂNG KÝ -->
+            <form method="POST" class="auth-form" id="registerForm">
+
+                <!-- HỌ TÊN -->
+                <div class="form-group">
+                    <label for="name">Họ và tên</label>
+
+                    <div class="input-wrap">
+                        <i class="bi bi-person"></i>
+
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            placeholder="Nhập họ và tên"
+                            value="{{ request.form.get('name', '') }}"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- EMAIL -->
+                <div class="form-group">
+                    <label for="email">Địa chỉ email</label>
+
+                    <div class="input-wrap">
+                        <i class="bi bi-envelope"></i>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="example@email.com"
+                            value="{{ request.form.get('email', '') }}"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- MẬT KHẨU -->
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+
+                    <div class="input-wrap">
+                        <i class="bi bi-lock"></i>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Tối thiểu 8 ký tự"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            onclick="togglePassword('password', this)"
+                            aria-label="Hiện hoặc ẩn mật khẩu"
+                        >
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+
+                    <small class="password-hint">
+                        Mật khẩu cần có ít nhất 8 ký tự.
+                    </small>
+                </div>
+
+                <!-- XÁC NHẬN MẬT KHẨU -->
+                <div class="form-group">
+                    <label for="confirm_password">
+                        Xác nhận mật khẩu
+                    </label>
+
+                    <div class="input-wrap">
+                        <i class="bi bi-lock-fill"></i>
+
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Nhập lại mật khẩu"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            onclick="togglePassword('confirm_password', this)"
+                            aria-label="Hiện hoặc ẩn mật khẩu xác nhận"
+                        >
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+
+                    <small id="passwordMessage" class="password-hint"></small>
+                </div>
+
+                <!-- NÚT ĐĂNG KÝ -->
+                <button type="submit" class="auth-submit">
+                    Tạo tài khoản
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <!-- CHUYỂN SANG ĐĂNG NHẬP -->
+            <div class="auth-switch">
+                Bạn đã có tài khoản?
+                <a href="{{ url_for('login') }}">Đăng nhập</a>
+            </div>
+
+            <!-- LƯU Ý -->
+            <div class="auth-disclaimer">
+                <i class="bi bi-info-circle"></i>
+
+                Stroke Prediction là hệ thống hỗ trợ nghiên cứu,
+                không thay thế chẩn đoán y khoa.
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+
+// HIỆN / ẨN MẬT KHẨU
+function togglePassword(id, button) {
+
+    const input = document.getElementById(id);
+    const icon = button.querySelector("i");
+
+    if (input.type === "password") {
+        input.type = "text";
+        icon.className = "bi bi-eye-slash";
+    } else {
+        input.type = "password";
+        icon.className = "bi bi-eye";
+    }
+}
+
+
+// KIỂM TRA MẬT KHẨU XÁC NHẬN
+function checkPasswordMatch() {
+
+    const password = document.getElementById("password");
+    const confirmPassword = document.getElementById("confirm_password");
+    const message = document.getElementById("passwordMessage");
+
+    confirmPassword.setCustomValidity("");
+
+    if (!confirmPassword.value) {
+        message.textContent = "";
+        return;
+    }
+
+    if (password.value !== confirmPassword.value) {
+
+        confirmPassword.setCustomValidity(
+            "Mật khẩu xác nhận không khớp."
+        );
+
+        message.textContent = "Mật khẩu xác nhận không khớp.";
+        message.style.color = "#dc3545";
+
+    } else {
+
+        message.textContent = "Mật khẩu xác nhận trùng khớp.";
+        message.style.color = "#198754";
+
+    }
+}
+
+
+// KIỂM TRA KHI NGƯỜI DÙNG NHẬP
+document.addEventListener("DOMContentLoaded", function () {
+
+    const password = document.getElementById("password");
+    const confirmPassword = document.getElementById("confirm_password");
+    const form = document.getElementById("registerForm");
+
+    password.addEventListener("input", checkPasswordMatch);
+    confirmPassword.addEventListener("input", checkPasswordMatch);
+
+    form.addEventListener("submit", function (event) {
+
+        checkPasswordMatch();
+
+        if (password.value !== confirmPassword.value) {
+            event.preventDefault();
+            confirmPassword.reportValidity();
+        }
+
+    });
+
+});
+
+</script>
+{% endblock %}

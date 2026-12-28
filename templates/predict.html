@@ -1,0 +1,1260 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dự đoán và sàng lọc sức khỏe | Stroke Prediction{% endblock %}
+{% block page_heading %}Dự đoán và sàng lọc sức khỏe{% endblock %}
+
+{% block content %}
+
+{% set form = request.form %}
+
+<!-- GIỚI THIỆU -->
+<div class="welcome-panel">
+    <div>
+        <span class="eyebrow">STROKE PREDICTION · HEALTH SCREENING</span>
+        <h2>Đánh giá sức khỏe toàn diện</h2>
+        <p>
+            Nhập thông tin cá nhân để thực hiện phân tích bằng mô hình
+            học máy và cung cấp thêm thông tin sàng lọc sức khỏe.
+        </p>
+    </div>
+    <div class="welcome-icon">
+        <i class="bi bi-heart-pulse"></i>
+    </div>
+</div>
+
+<!-- TRẠNG THÁI MÔ HÌNH -->
+{% if model_ready %}
+<div class="status-message status-success mt-3">
+    <i class="bi bi-check-circle-fill"></i>
+    <div>
+        <strong>Mô hình học máy đã sẵn sàng.</strong>
+        <p>Bạn có thể thực hiện dự đoán nguy cơ bằng 10 đặc trưng đầu vào.</p>
+    </div>
+</div>
+{% else %}
+<div class="status-message status-warning mt-3">
+    <i class="bi bi-exclamation-triangle-fill"></i>
+    <div>
+        <strong>Mô hình học máy chưa sẵn sàng.</strong>
+        <p>
+            Hiện tại chưa thể dự đoán bằng Machine Learning.
+            Bạn vẫn có thể gửi phiếu sàng lọc sức khỏe.
+        </p>
+    </div>
+</div>
+{% endif %}
+
+<!-- CẢNH BÁO CẤP TÍNH -->
+<div class="emergency-card mt-4">
+    <div class="emergency-heading">
+        <i class="bi bi-exclamation-octagon-fill"></i>
+        <h4>Kiểm tra dấu hiệu cảnh báo đột quỵ</h4>
+    </div>
+
+    <p>
+        Hãy chú ý những dấu hiệu xuất hiện đột ngột như:
+    </p>
+
+    <div class="symptom-grid">
+        <div><i class="bi bi-person"></i> Méo miệng, lệch mặt</div>
+        <div><i class="bi bi-hand-index"></i> Yếu hoặc liệt một bên tay chân</div>
+        <div><i class="bi bi-chat-dots"></i> Nói khó, nói ngọng</div>
+        <div><i class="bi bi-eye"></i> Mất hoặc rối loạn thị giác</div>
+        <div><i class="bi bi-arrows-move"></i> Chóng mặt, mất thăng bằng đột ngột</div>
+    </div>
+
+    <label class="emergency-checkbox">
+        <input
+            type="checkbox"
+            name="sudden_warning_symptoms"
+            id="sudden_warning_symptoms"
+            value="on"
+            {% if form.get('sudden_warning_symptoms') %}checked{% endif %}
+        >
+        <span>
+            Tôi hoặc người được đánh giá đang có ít nhất một dấu hiệu
+            cảnh báo xuất hiện đột ngột kể trên.
+        </span>
+    </label>
+
+    <div class="emergency-help" id="emergency-help" hidden>
+        <strong>
+            <i class="bi bi-telephone-fill"></i>
+            Cần trợ giúp y tế khẩn cấp
+        </strong>
+        <p>
+            Gọi cấp cứu 115 ngay lập tức. Không chờ hoàn thành biểu mẫu,
+            không chờ kết quả Machine Learning và không tự lái xe đến bệnh viện.
+        </p>
+    </div>
+</div>
+
+<!-- FORM CHÍNH -->
+<form
+    method="POST"
+    action="{{ url_for('predict') }}"
+    id="prediction-form"
+    novalidate
+>
+
+    <!-- PHẦN 1: MACHINE LEARNING -->
+    <div class="content-card mt-4">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">PHẦN 01 · MACHINE LEARNING</span>
+                <h4>Thông tin đầu vào dự đoán</h4>
+                <p>
+                    Đây là 10 đặc trưng được sử dụng bởi mô hình học máy.
+                    Vui lòng nhập đầy đủ khi thực hiện dự đoán thông thường.
+                </p>
+            </div>
+            <i class="bi bi-cpu card-heading-icon"></i>
+        </div>
+
+        <!-- THÔNG TIN CƠ BẢN -->
+        <div class="predict-section">
+            <h5>
+                <i class="bi bi-person-vcard"></i>
+                Thông tin cơ bản
+            </h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label for="age" class="form-label">Tuổi</label>
+                    <input
+                        type="number"
+                        id="age"
+                        name="age"
+                        class="form-control ml-required"
+                        min="1"
+                        max="120"
+                        step="1"
+                        placeholder="Ví dụ: 45"
+                        value="{{ form.get('age', '') }}"
+                        required
+                    >
+                </div>
+
+                <div class="col-md-6">
+                    <label for="gender" class="form-label">Giới tính</label>
+                    <select
+                        id="gender"
+                        name="gender"
+                        class="form-select ml-required"
+                        required
+                    >
+                        <option value="">Chọn giới tính</option>
+                        <option value="Male" {% if form.get('gender') == 'Male' %}selected{% endif %}>Nam</option>
+                        <option value="Female" {% if form.get('gender') == 'Female' %}selected{% endif %}>Nữ</option>
+                        <option value="Other" {% if form.get('gender') == 'Other' %}selected{% endif %}>Khác</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="ever_married" class="form-label">
+                        Tình trạng hôn nhân
+                    </label>
+                    <select
+                        id="ever_married"
+                        name="ever_married"
+                        class="form-select ml-required"
+                        required
+                    >
+                        <option value="No" {% if form.get('ever_married', 'No') == 'No' %}selected{% endif %}>Chưa kết hôn</option>
+                        <option value="Yes" {% if form.get('ever_married') == 'Yes' %}selected{% endif %}>Đã kết hôn</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="work_type" class="form-label">
+                        Loại công việc
+                    </label>
+                    <select
+                        id="work_type"
+                        name="work_type"
+                        class="form-select ml-required"
+                        required
+                    >
+                        <option value="">Chọn loại công việc</option>
+                        <option value="Private" {% if form.get('work_type') == 'Private' %}selected{% endif %}>Làm việc tư nhân</option>
+                        <option value="Self-employed" {% if form.get('work_type') == 'Self-employed' %}selected{% endif %}>Tự kinh doanh</option>
+                        <option value="Govt_job" {% if form.get('work_type') == 'Govt_job' %}selected{% endif %}>Cơ quan nhà nước</option>
+                        <option value="children" {% if form.get('work_type') == 'children' %}selected{% endif %}>Trẻ em</option>
+                        <option value="Never_worked" {% if form.get('work_type') == 'Never_worked' %}selected{% endif %}>Chưa từng đi làm</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="residence_type" class="form-label">
+                        Khu vực sinh sống
+                    </label>
+                    <select
+                        id="residence_type"
+                        name="residence_type"
+                        class="form-select ml-required"
+                        required
+                    >
+                        <option value="">Chọn khu vực</option>
+                        <option value="Urban" {% if form.get('residence_type') == 'Urban' %}selected{% endif %}>Thành thị</option>
+                        <option value="Rural" {% if form.get('residence_type') == 'Rural' %}selected{% endif %}>Nông thôn</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="smoking_status" class="form-label">
+                        Tình trạng hút thuốc
+                    </label>
+                    <select
+                        id="smoking_status"
+                        name="smoking_status"
+                        class="form-select ml-required"
+                        required
+                    >
+                        <option value="">Chọn tình trạng</option>
+                        <option value="never smoked" {% if form.get('smoking_status') == 'never smoked' %}selected{% endif %}>Chưa từng hút thuốc</option>
+                        <option value="formerly smoked" {% if form.get('smoking_status') == 'formerly smoked' %}selected{% endif %}>Đã từng hút thuốc</option>
+                        <option value="smokes" {% if form.get('smoking_status') == 'smokes' %}selected{% endif %}>Đang hút thuốc</option>
+                        <option value="Unknown" {% if form.get('smoking_status') == 'Unknown' %}selected{% endif %}>Không rõ</option>
+                    </select>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="predict-divider"></div>
+
+        <!-- CHỈ SỐ SỨC KHỎE ML -->
+        <div class="predict-section">
+            <h5>
+                <i class="bi bi-activity"></i>
+                Chỉ số sức khỏe
+            </h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label for="hypertension" class="form-label">
+                        Tiền sử tăng huyết áp
+                    </label>
+                    <select
+                        id="hypertension"
+                        name="hypertension"
+                        class="form-select ml-required"
+                        required
+                    >
+                        <option value="0" {% if form.get('hypertension', '0') == '0' %}selected{% endif %}>Không</option>
+                        <option value="1" {% if form.get('hypertension') == '1' %}selected{% endif %}>Có</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="heart_disease" class="form-label">
+                        Tiền sử bệnh tim
+                    </label>
+                    <select
+                        id="heart_disease"
+                        name="heart_disease"
+                        class="form-select ml-required"
+                        required
+                    >
+                        <option value="0" {% if form.get('heart_disease', '0') == '0' %}selected{% endif %}>Không</option>
+                        <option value="1" {% if form.get('heart_disease') == '1' %}selected{% endif %}>Có</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="avg_glucose_level" class="form-label">
+                        Mức đường huyết trung bình
+                    </label>
+                    <input
+                        type="number"
+                        id="avg_glucose_level"
+                        name="avg_glucose_level"
+                        class="form-control ml-required"
+                        min="0.01"
+                        max="1000"
+                        step="0.01"
+                        placeholder="Ví dụ: 100.5"
+                        value="{{ form.get('avg_glucose_level', '') }}"
+                        required
+                    >
+                    <small class="field-help">
+                        Nhập theo đơn vị của bộ dữ liệu huấn luyện.
+                    </small>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="bmi" class="form-label">Chỉ số BMI</label>
+                    <input
+                        type="number"
+                        id="bmi"
+                        name="bmi"
+                        class="form-control ml-required"
+                        min="5"
+                        max="100"
+                        step="0.1"
+                        placeholder="Ví dụ: 22.5"
+                        value="{{ form.get('bmi', '') }}"
+                        required
+                    >
+                    <small class="field-help">
+                        Chỉ số khối cơ thể.
+                    </small>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="ml-explanation mt-4">
+            <i class="bi bi-info-circle"></i>
+            <span>
+                Mô hình chỉ sử dụng 10 đặc trưng trên.
+                Các thông tin sàng lọc ở phần tiếp theo được lưu và hiển thị
+                riêng, không được cộng vào xác suất dự đoán của mô hình.
+            </span>
+        </div>
+
+    </div>
+
+    <!-- PHẦN 2: SÀNG LỌC -->
+    <div class="content-card mt-4">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">PHẦN 02 · HEALTH SCREENING</span>
+                <h4>Phiếu sàng lọc sức khỏe bổ sung</h4>
+                <p>
+                    Những thông tin này giúp tổng hợp thêm tiền sử bệnh,
+                    chỉ số sức khỏe và thói quen sinh hoạt.
+                    Có thể để trống nếu chưa biết.
+                </p>
+            </div>
+            <i class="bi bi-clipboard2-pulse card-heading-icon"></i>
+        </div>
+
+        <!-- TIỀN SỬ BỆNH -->
+        <div class="predict-section">
+            <h5>
+                <i class="bi bi-journal-medical"></i>
+                Tiền sử bệnh và gia đình
+            </h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label" for="previous_stroke">
+                        Đã từng bị đột quỵ?
+                    </label>
+                    <select class="form-select" name="previous_stroke" id="previous_stroke">
+                        <option value="">Chưa cung cấp</option>
+                        <option value="Có" {% if form.get('previous_stroke') == 'Có' %}selected{% endif %}>Có</option>
+                        <option value="Không" {% if form.get('previous_stroke') == 'Không' %}selected{% endif %}>Không</option>
+                        <option value="Không rõ" {% if form.get('previous_stroke') == 'Không rõ' %}selected{% endif %}>Không rõ</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="previous_tia">
+                        Đã từng bị cơn thiếu máu não thoáng qua (TIA)?
+                    </label>
+                    <select class="form-select" name="previous_tia" id="previous_tia">
+                        <option value="">Chưa cung cấp</option>
+                        <option value="Có" {% if form.get('previous_tia') == 'Có' %}selected{% endif %}>Có</option>
+                        <option value="Không" {% if form.get('previous_tia') == 'Không' %}selected{% endif %}>Không</option>
+                        <option value="Không rõ" {% if form.get('previous_tia') == 'Không rõ' %}selected{% endif %}>Không rõ</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="atrial_fibrillation">
+                        Rung nhĩ hoặc rối loạn nhịp tim?
+                    </label>
+                    <select class="form-select" name="atrial_fibrillation" id="atrial_fibrillation">
+                        <option value="">Chưa cung cấp</option>
+                        <option value="Có" {% if form.get('atrial_fibrillation') == 'Có' %}selected{% endif %}>Có</option>
+                        <option value="Không" {% if form.get('atrial_fibrillation') == 'Không' %}selected{% endif %}>Không</option>
+                        <option value="Không rõ" {% if form.get('atrial_fibrillation') == 'Không rõ' %}selected{% endif %}>Không rõ</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="diabetes">
+                        Tiền sử bệnh tiểu đường?
+                    </label>
+                    <select class="form-select" name="diabetes" id="diabetes">
+                        <option value="">Chưa cung cấp</option>
+                        <option value="Có" {% if form.get('diabetes') == 'Có' %}selected{% endif %}>Có</option>
+                        <option value="Không" {% if form.get('diabetes') == 'Không' %}selected{% endif %}>Không</option>
+                        <option value="Không rõ" {% if form.get('diabetes') == 'Không rõ' %}selected{% endif %}>Không rõ</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="dyslipidemia">
+                        Rối loạn mỡ máu?
+                    </label>
+                    <select class="form-select" name="dyslipidemia" id="dyslipidemia">
+                        <option value="">Chưa cung cấp</option>
+                        <option value="Có" {% if form.get('dyslipidemia') == 'Có' %}selected{% endif %}>Có</option>
+                        <option value="Không" {% if form.get('dyslipidemia') == 'Không' %}selected{% endif %}>Không</option>
+                        <option value="Không rõ" {% if form.get('dyslipidemia') == 'Không rõ' %}selected{% endif %}>Không rõ</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="family_stroke_history">
+                        Gia đình có người từng bị đột quỵ?
+                    </label>
+                    <select class="form-select" name="family_stroke_history" id="family_stroke_history">
+                        <option value="">Chưa cung cấp</option>
+                        <option value="Có" {% if form.get('family_stroke_history') == 'Có' %}selected{% endif %}>Có</option>
+                        <option value="Không" {% if form.get('family_stroke_history') == 'Không' %}selected{% endif %}>Không</option>
+                        <option value="Không rõ" {% if form.get('family_stroke_history') == 'Không rõ' %}selected{% endif %}>Không rõ</option>
+                    </select>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="predict-divider"></div>
+
+        <!-- CHỈ SỐ ĐO -->
+        <div class="predict-section">
+            <h5>
+                <i class="bi bi-heart-pulse"></i>
+                Các chỉ số đo sức khỏe
+            </h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label" for="systolic_bp">
+                        Huyết áp tâm thu (mmHg)
+                    </label>
+                    <input type="number" class="form-control"
+                        id="systolic_bp" name="systolic_bp"
+                        min="40" max="300" step="1"
+                        placeholder="Ví dụ: 120"
+                        value="{{ form.get('systolic_bp', '') }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="diastolic_bp">
+                        Huyết áp tâm trương (mmHg)
+                    </label>
+                    <input type="number" class="form-control"
+                        id="diastolic_bp" name="diastolic_bp"
+                        min="20" max="200" step="1"
+                        placeholder="Ví dụ: 80"
+                        value="{{ form.get('diastolic_bp', '') }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="resting_heart_rate">
+                        Nhịp tim lúc nghỉ (nhịp/phút)
+                    </label>
+                    <input type="number" class="form-control"
+                        id="resting_heart_rate" name="resting_heart_rate"
+                        min="20" max="250" step="1"
+                        placeholder="Ví dụ: 75"
+                        value="{{ form.get('resting_heart_rate', '') }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="total_cholesterol">
+                        Cholesterol toàn phần (mg/dL)
+                    </label>
+                    <input type="number" class="form-control"
+                        id="total_cholesterol" name="total_cholesterol"
+                        min="0" max="1000" step="0.1"
+                        placeholder="Nhập kết quả xét nghiệm"
+                        value="{{ form.get('total_cholesterol', '') }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="hdl_cholesterol">
+                        HDL Cholesterol (mg/dL)
+                    </label>
+                    <input type="number" class="form-control"
+                        id="hdl_cholesterol" name="hdl_cholesterol"
+                        min="0" max="500" step="0.1"
+                        placeholder="Nhập kết quả xét nghiệm"
+                        value="{{ form.get('hdl_cholesterol', '') }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="ldl_cholesterol">
+                        LDL Cholesterol (mg/dL)
+                    </label>
+                    <input type="number" class="form-control"
+                        id="ldl_cholesterol" name="ldl_cholesterol"
+                        min="0" max="1000" step="0.1"
+                        placeholder="Nhập kết quả xét nghiệm"
+                        value="{{ form.get('ldl_cholesterol', '') }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="measurement_date">
+                        Ngày đo hoặc xét nghiệm
+                    </label>
+                    <input type="date" class="form-control"
+                        id="measurement_date" name="measurement_date"
+                        value="{{ form.get('measurement_date', '') }}">
+                </div>
+
+            </div>
+
+            <p class="field-help mt-3">
+                Chỉ nhập các chỉ số đã được đo hoặc xét nghiệm.
+                Không tự ước lượng các giá trị chưa biết.
+            </p>
+        </div>
+
+        <div class="predict-divider"></div>
+
+        <!-- LỐI SỐNG -->
+        <div class="predict-section">
+            <h5>
+                <i class="bi bi-person-walking"></i>
+                Thói quen và lối sống
+            </h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label" for="physical_activity">
+                        Mức độ hoạt động thể chất
+                    </label>
+                    <select class="form-select" name="physical_activity" id="physical_activity">
+                        <option value="">Chưa cung cấp</option>
+                        <option value="Ít vận động" {% if form.get('physical_activity') == 'Ít vận động' %}selected{% endif %}>Ít vận động</option>
+                        <option value="Vận động nhẹ" {% if form.get('physical_activity') == 'Vận động nhẹ' %}selected{% endif %}>Vận động nhẹ</option>
+                        <option value="Vận động vừa" {% if form.get('physical_activity') == 'Vận động vừa' %}selected{% endif %}>Vận động vừa</option>
+                        <option value="Vận động thường xuyên" {% if form.get('physical_activity') == 'Vận động thường xuyên' %}selected{% endif %}>Vận động thường xuyên</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="alcohol_frequency">
+                        Tần suất sử dụng đồ uống có cồn
+                    </label>
+                    <select class="form-select" name="alcohol_frequency" id="alcohol_frequency">
+                        <option value="">Chưa cung cấp</option>
+                        <option value="Không sử dụng" {% if form.get('alcohol_frequency') == 'Không sử dụng' %}selected{% endif %}>Không sử dụng</option>
+                        <option value="Hiếm khi" {% if form.get('alcohol_frequency') == 'Hiếm khi' %}selected{% endif %}>Hiếm khi</option>
+                        <option value="Thỉnh thoảng" {% if form.get('alcohol_frequency') == 'Thỉnh thoảng' %}selected{% endif %}>Thỉnh thoảng</option>
+                        <option value="Thường xuyên" {% if form.get('alcohol_frequency') == 'Thường xuyên' %}selected{% endif %}>Thường xuyên</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="diet_type">
+                        Chế độ ăn uống
+                    </label>
+                    <select class="form-select" name="diet_type" id="diet_type">
+                        <option value="">Chưa cung cấp</option>
+                        <option value="Cân bằng" {% if form.get('diet_type') == 'Cân bằng' %}selected{% endif %}>Cân bằng</option>
+                        <option value="Nhiều rau củ" {% if form.get('diet_type') == 'Nhiều rau củ' %}selected{% endif %}>Nhiều rau củ</option>
+                        <option value="Nhiều muối" {% if form.get('diet_type') == 'Nhiều muối' %}selected{% endif %}>Nhiều muối</option>
+                        <option value="Nhiều chất béo" {% if form.get('diet_type') == 'Nhiều chất béo' %}selected{% endif %}>Nhiều chất béo</option>
+                        <option value="Không cố định" {% if form.get('diet_type') == 'Không cố định' %}selected{% endif %}>Không cố định</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="sleep_duration">
+                        Thời gian ngủ trung bình
+                    </label>
+                    <select class="form-select" name="sleep_duration" id="sleep_duration">
+                        <option value="">Chưa cung cấp</option>
+                        <option value="Dưới 5 giờ" {% if form.get('sleep_duration') == 'Dưới 5 giờ' %}selected{% endif %}>Dưới 5 giờ</option>
+                        <option value="5 đến dưới 7 giờ" {% if form.get('sleep_duration') == '5 đến dưới 7 giờ' %}selected{% endif %}>5 đến dưới 7 giờ</option>
+                        <option value="7 đến 9 giờ" {% if form.get('sleep_duration') == '7 đến 9 giờ' %}selected{% endif %}>7 đến 9 giờ</option>
+                        <option value="Trên 9 giờ" {% if form.get('sleep_duration') == 'Trên 9 giờ' %}selected{% endif %}>Trên 9 giờ</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="frequent_stress">
+                        Tình trạng căng thẳng thường xuyên
+                    </label>
+                    <select class="form-select" name="frequent_stress" id="frequent_stress">
+                        <option value="">Chưa cung cấp</option>
+                        <option value="Có" {% if form.get('frequent_stress') == 'Có' %}selected{% endif %}>Có</option>
+                        <option value="Không" {% if form.get('frequent_stress') == 'Không' %}selected{% endif %}>Không</option>
+                        <option value="Thỉnh thoảng" {% if form.get('frequent_stress') == 'Thỉnh thoảng' %}selected{% endif %}>Thỉnh thoảng</option>
+                    </select>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="predict-divider"></div>
+
+        <!-- ĐIỀU TRỊ -->
+        <div class="predict-section">
+            <h5>
+                <i class="bi bi-capsule"></i>
+                Thông tin điều trị và thuốc đang sử dụng
+            </h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label" for="hypertension_treatment">
+                        Đang điều trị tăng huyết áp?
+                    </label>
+                    <select class="form-select" name="hypertension_treatment" id="hypertension_treatment">
+                        <option value="">Chưa cung cấp</option>
+                        <option value="Có" {% if form.get('hypertension_treatment') == 'Có' %}selected{% endif %}>Có</option>
+                        <option value="Không" {% if form.get('hypertension_treatment') == 'Không' %}selected{% endif %}>Không</option>
+                        <option value="Không áp dụng" {% if form.get('hypertension_treatment') == 'Không áp dụng' %}selected{% endif %}>Không áp dụng</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="diabetes_treatment">
+                        Đang điều trị tiểu đường?
+                    </label>
+                    <select class="form-select" name="diabetes_treatment" id="diabetes_treatment">
+                        <option value="">Chưa cung cấp</option>
+                        <option value="Có" {% if form.get('diabetes_treatment') == 'Có' %}selected{% endif %}>Có</option>
+                        <option value="Không" {% if form.get('diabetes_treatment') == 'Không' %}selected{% endif %}>Không</option>
+                        <option value="Không áp dụng" {% if form.get('diabetes_treatment') == 'Không áp dụng' %}selected{% endif %}>Không áp dụng</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="cardiovascular_medication">
+                        Đang sử dụng thuốc tim mạch?
+                    </label>
+                    <select class="form-select" name="cardiovascular_medication" id="cardiovascular_medication">
+                        <option value="">Chưa cung cấp</option>
+                        <option value="Có" {% if form.get('cardiovascular_medication') == 'Có' %}selected{% endif %}>Có</option>
+                        <option value="Không" {% if form.get('cardiovascular_medication') == 'Không' %}selected{% endif %}>Không</option>
+                        <option value="Không rõ" {% if form.get('cardiovascular_medication') == 'Không rõ' %}selected{% endif %}>Không rõ</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="other_medical_conditions">
+                        Bệnh lý hoặc thông tin sức khỏe khác
+                    </label>
+                    <textarea
+                        class="form-control"
+                        name="other_medical_conditions"
+                        id="other_medical_conditions"
+                        rows="3"
+                        maxlength="2000"
+                        placeholder="Nhập thông tin nếu có..."
+                    >{{ form.get('other_medical_conditions', '') }}</textarea>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- NÚT GỬI -->
+        <div class="predict-actions mt-4">
+
+            <button type="submit" class="btn btn-primary btn-lg" id="submit-button">
+                <i class="bi bi-clipboard2-pulse me-2"></i>
+                Gửi thông tin và phân tích
+            </button>
+
+            <button type="reset" class="btn btn-light btn-lg">
+                <i class="bi bi-arrow-counterclockwise me-2"></i>
+                Nhập lại
+            </button>
+
+        </div>
+
+        <p class="submit-note mt-3">
+            <i class="bi bi-lock-fill"></i>
+            Thông tin được sử dụng để xử lý và lưu hồ sơ trong tài khoản của bạn.
+        </p>
+
+    </div>
+
+</form>
+
+<!-- KẾT QUẢ MACHINE LEARNING -->
+{% if result %}
+<div class="content-card mt-4" id="prediction-result">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">KẾT QUẢ PHÂN TÍCH</span>
+            <h4>Kết quả từ mô hình học máy</h4>
+        </div>
+        <i class="bi bi-clipboard2-check card-heading-icon"></i>
+    </div>
+
+    {% if result.emergency %}
+
+        <div class="emergency-result">
+            <i class="bi bi-exclamation-octagon-fill"></i>
+            <h4>Cảnh báo dấu hiệu cấp tính</h4>
+            <p>{{ result.message }}</p>
+            <a href="tel:115" class="btn btn-danger">
+                <i class="bi bi-telephone-fill me-2"></i>
+                Gọi cấp cứu 115
+            </a>
+        </div>
+
+    {% elif result.available %}
+
+        <div class="result-panel">
+            <div class="result-icon">
+                <i class="bi bi-activity"></i>
+            </div>
+
+            <h5>{{ result.label }}</h5>
+
+            {% if result.probability is not none %}
+                <div class="result-number">
+                    {{ "%.1f"|format(result.probability * 100) }}%
+                </div>
+                <p>Xác suất do mô hình học máy ước lượng.</p>
+            {% else %}
+                <p>Mô hình đã trả về kết quả phân loại.</p>
+            {% endif %}
+        </div>
+
+        <div class="medical-notice mt-3">
+            <i class="bi bi-info-circle-fill"></i>
+            <span>
+                Kết quả chỉ phục vụ mục đích học tập, nghiên cứu và tham khảo.
+                Đây không phải chẩn đoán y khoa, không xác định chắc chắn
+                một người có hoặc không có nguy cơ đột quỵ.
+                Hãy trao đổi với nhân viên y tế để được đánh giá phù hợp.
+            </span>
+        </div>
+
+    {% else %}
+
+        <div class="status-message status-warning">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div>
+                <strong>Chưa có kết quả dự đoán</strong>
+                <p>{{ result.message }}</p>
+            </div>
+        </div>
+
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- TÓM TẮT PHIẾU SÀNG LỌC -->
+{% if screening_result %}
+<div class="content-card mt-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">HEALTH SCREENING SUMMARY</span>
+            <h4>Thông tin sàng lọc đã tiếp nhận</h4>
+            <p>Đây là bản tổng hợp câu trả lời, không phải kết luận y khoa.</p>
+        </div>
+        <i class="bi bi-clipboard2-check card-heading-icon"></i>
+    </div>
+
+    <div class="screening-summary">
+        {% for label, key in [
+            ('Tiền sử đột quỵ', 'previous_stroke'),
+            ('Tiền sử TIA', 'previous_tia'),
+            ('Rung nhĩ hoặc rối loạn nhịp tim', 'atrial_fibrillation'),
+            ('Tiểu đường', 'diabetes'),
+            ('Rối loạn mỡ máu', 'dyslipidemia'),
+            ('Gia đình có người bị đột quỵ', 'family_stroke_history'),
+            ('Huyết áp tâm thu', 'systolic_bp'),
+            ('Huyết áp tâm trương', 'diastolic_bp'),
+            ('Nhịp tim lúc nghỉ', 'resting_heart_rate'),
+            ('Cholesterol toàn phần', 'total_cholesterol'),
+            ('HDL Cholesterol', 'hdl_cholesterol'),
+            ('LDL Cholesterol', 'ldl_cholesterol'),
+            ('Ngày đo', 'measurement_date'),
+            ('Hoạt động thể chất', 'physical_activity'),
+            ('Sử dụng đồ uống có cồn', 'alcohol_frequency'),
+            ('Chế độ ăn', 'diet_type'),
+            ('Thời gian ngủ', 'sleep_duration'),
+            ('Căng thẳng thường xuyên', 'frequent_stress'),
+            ('Điều trị huyết áp', 'hypertension_treatment'),
+            ('Điều trị tiểu đường', 'diabetes_treatment'),
+            ('Thuốc tim mạch', 'cardiovascular_medication'),
+            ('Thông tin bệnh lý khác', 'other_medical_conditions')
+        ] %}
+            <div class="summary-item">
+                <span>{{ label }}</span>
+                <strong>
+                    {% set value = screening_result.get(key) %}
+                    {% if value is not none and value != '' %}
+                        {{ value }}
+                    {% else %}
+                        Chưa cung cấp
+                    {% endif %}
+                </strong>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="ml-explanation mt-3">
+        <i class="bi bi-info-circle"></i>
+        <span>
+            Các câu trả lời trên được lưu riêng với kết quả Machine Learning.
+            Không có điểm nguy cơ bổ sung nào được tự động tính từ phiếu này.
+        </span>
+    </div>
+</div>
+{% endif %}
+
+<!-- LƯU Ý Y TẾ -->
+<div class="medical-note mt-4">
+    <i class="bi bi-shield-exclamation"></i>
+    <span>
+        Nếu xuất hiện đột ngột các dấu hiệu như méo miệng, yếu hoặc liệt tay chân,
+        nói khó, mất thăng bằng hoặc rối loạn thị giác, hãy gọi cấp cứu 115 ngay.
+        Không chờ kết quả từ hệ thống.
+    </span>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.predict-section {
+    margin-top: 12px;
+}
+
+.predict-section h5 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    font-weight: 700;
+    color: #243b53;
+}
+
+.predict-section h5 i {
+    color: #2675d8;
+    font-size: 21px;
+}
+
+.predict-divider {
+    height: 1px;
+    background: #e8edf3;
+    margin: 30px 0;
+}
+
+.predict-section .form-label {
+    font-weight: 600;
+    color: #34465a;
+    margin-bottom: 8px;
+}
+
+.predict-section .form-control,
+.predict-section .form-select {
+    min-height: 48px;
+    border-radius: 10px;
+    font-size: 15px;
+    border-color: #dce4ed;
+}
+
+.predict-section textarea.form-control {
+    min-height: 95px;
+}
+
+.predict-section .form-control:focus,
+.predict-section .form-select:focus {
+    border-color: #2675d8;
+    box-shadow: 0 0 0 3px rgba(38, 117, 216, 0.12);
+}
+
+.field-help {
+    display: block;
+    color: #7b8794;
+    font-size: 13px;
+    margin-top: 7px;
+    line-height: 1.5;
+}
+
+.status-message {
+    display: flex;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    align-items: flex-start;
+}
+
+.status-message > i {
+    font-size: 21px;
+    margin-top: 2px;
+}
+
+.status-message strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.status-message p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.status-success {
+    background: #edf8f2;
+    color: #236b48;
+    border: 1px solid #d4eddf;
+}
+
+.status-warning {
+    background: #fff8e8;
+    color: #805b16;
+    border: 1px solid #f4e5bd;
+}
+
+.emergency-card {
+    background: #fff8f7;
+    border: 1px solid #f2ceca;
+    border-radius: 15px;
+    padding: 22px;
+}
+
+.emergency-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #b42318;
+    margin-bottom: 12px;
+}
+
+.emergency-heading i {
+    font-size: 25px;
+}
+
+.emergency-heading h4 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.emergency-card > p {
+    color: #694b48;
+    margin-bottom: 14px;
+}
+
+.symptom-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.symptom-grid > div {
+    padding: 11px 13px;
+    border-radius: 9px;
+    background: #fff;
+    border: 1px solid #f0dedb;
+    color: #674542;
+    font-size: 14px;
+}
+
+.symptom-grid i {
+    color: #c0392b;
+    margin-right: 6px;
+}
+
+.emergency-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+    background: #fff;
+    border: 1px solid #e8b8b2;
+    border-radius: 10px;
+    color: #8c251d;
+    font-weight: 650;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.emergency-checkbox input {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: #c0392b;
+}
+
+.emergency-help {
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #b42318;
+    color: #fff;
+    line-height: 1.6;
+}
+
+.emergency-help strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.emergency-help p {
+    margin: 0;
+}
+
+.ml-explanation {
+    display: flex;
+    gap: 11px;
+    padding: 14px 16px;
+    background: #f1f6fc;
+    border: 1px solid #e0eaf5;
+    border-radius: 10px;
+    color: #49647f;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.ml-explanation i {
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.predict-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.predict-actions .btn {
+    min-height: 49px;
+    border-radius: 10px;
+    padding: 11px 22px;
+    font-weight: 650;
+}
+
+.submit-note {
+    color: #7b8794;
+    font-size: 13px;
+}
+
+.submit-note i {
+    margin-right: 5px;
+}
+
+.result-panel {
+    text-align: center;
+    padding: 32px 20px;
+    border-radius: 14px;
+    background: #f3f8ff;
+    border: 1px solid #e1edfc;
+}
+
+.result-icon {
+    font-size: 32px;
+    color: #2675d8;
+    margin-bottom: 12px;
+}
+
+.result-panel h5 {
+    font-size: 21px;
+    font-weight: 750;
+    color: #243b53;
+}
+
+.result-number {
+    font-size: 38px;
+    font-weight: 800;
+    color: #2675d8;
+    margin: 12px 0;
+}
+
+.result-panel p {
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+.medical-notice,
+.medical-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: #fff8e8;
+    border: 1px solid #f4e5bd;
+    color: #805b16;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.medical-notice i,
+.medical-note i {
+    font-size: 19px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.emergency-result {
+    padding: 24px;
+    text-align: center;
+    border-radius: 13px;
+    background: #fff1f0;
+    border: 1px solid #f1c6c2;
+    color: #a1261c;
+}
+
+.emergency-result > i {
+    font-size: 38px;
+}
+
+.emergency-result h4 {
+    font-weight: 750;
+    margin: 12px 0;
+}
+
+.emergency-result p {
+    line-height: 1.7;
+}
+
+.screening-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.summary-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 13px 15px;
+    background: #f8fafc;
+    border: 1px solid #e8edf3;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.summary-item span {
+    font-size: 13px;
+    color: #718096;
+}
+
+.summary-item strong {
+    font-size: 14px;
+    color: #34465a;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 576px) {
+    .symptom-grid,
+    .screening-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .predict-actions {
+        flex-direction: column;
+    }
+
+    .predict-actions .btn {
+        width: 100%;
+    }
+
+    .result-number {
+        font-size: 32px;
+    }
+
+    .emergency-card {
+        padding: 17px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const emergencyCheckbox = document.getElementById(
+        "sudden_warning_symptoms"
+    );
+
+    const emergencyHelp = document.getElementById(
+        "emergency-help"
+    );
+
+    const predictionForm = document.getElementById(
+        "prediction-form"
+    );
+
+    const mlFields = document.querySelectorAll(".ml-required");
+
+    const submitButton = document.getElementById(
+        "submit-button"
+    );
+
+    function updateEmergencyMode() {
+
+        const emergency = emergencyCheckbox.checked;
+
+        emergencyHelp.hidden = !emergency;
+
+        mlFields.forEach(function (field) {
+            field.required = !emergency;
+        });
+
+        if (emergency) {
+            submitButton.innerHTML =
+                '<i class="bi bi-telephone-fill me-2"></i>' +
+                'Gửi cảnh báo khẩn cấp';
+        } else {
+            submitButton.innerHTML =
+                '<i class="bi bi-clipboard2-pulse me-2"></i>' +
+                'Gửi thông tin và phân tích';
+        }
+    }
+
+    emergencyCheckbox.addEventListener(
+        "change",
+        updateEmergencyMode
+    );
+
+    predictionForm.addEventListener("reset", function () {
+        setTimeout(updateEmergencyMode, 0);
+    });
+
+    predictionForm.addEventListener("submit", function (event) {
+
+        if (emergencyCheckbox.checked) {
+
+            const confirmed = confirm(
+                "Bạn đã chọn có dấu hiệu cảnh báo đột quỵ xuất hiện đột ngột. " +
+                "Hãy gọi cấp cứu 115 ngay lập tức. " +
+                "Bạn có muốn gửi thông tin cảnh báo đến hệ thống không?"
+            );
+
+            if (!confirmed) {
+                event.preventDefault();
+                return;
+            }
+        }
+
+    });
+
+    updateEmergencyMode();
+
+    // Cuộn đến kết quả sau khi gửi biểu mẫu.
+    const result = document.getElementById("prediction-result");
+
+    if (result) {
+        result.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+});
+</script>
+{% endblock %}

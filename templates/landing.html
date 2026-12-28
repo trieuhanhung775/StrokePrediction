@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stroke Prediction | Chăm sóc sức khỏe</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="landing-header">
+    <a href="{{ url_for('index') }}" class="landing-logo">
+        <i class="bi bi-heart-pulse-fill"></i>
+        Stroke Prediction
+    </a>
+
+<nav>
+    <a href="#features">Tính năng</a>
+    <a href="#about">Giới thiệu</a>
+
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}" class="landing-register">
+            <i class="bi bi-grid"></i>
+            Vào hệ thống
+        </a>
+    {% else %}
+        <a href="{{ url_for('login') }}" class="landing-login">
+            Đăng nhập
+        </a>
+
+        <a href="{{ url_for('register') }}" class="landing-register">
+            Đăng ký
+        </a>
+    {% endif %}
+</nav>
+
+</header>
+
+<section class="landing-hero">
+    <div class="landing-content">
+        <span class="landing-tag">
+            <i class="bi bi-shield-check"></i>
+            NỀN TẢNG HỖ TRỢ CHĂM SÓC SỨC KHỎE
+        </span>
+
+        <h1>
+            Chủ động nhận biết<br>
+            <span>nguy cơ đột quỵ</span>
+        </h1>
+
+        <p>
+            Stroke Prediction ứng dụng công nghệ học máy để hỗ trợ phân tích
+            các yếu tố sức khỏe, cung cấp kiến thức phòng ngừa và giúp
+            người dùng chủ động theo dõi sức khỏe của mình.
+        </p>
+
+        <div class="landing-actions">
+            <a href="{{ url_for('register') }}" class="landing-primary">
+                Bắt đầu ngay <i class="bi bi-arrow-right"></i>
+            </a>
+            <a href="#features" class="landing-secondary">
+                Khám phá tính năng
+            </a>
+        </div>
+
+        <div class="landing-note">
+            <i class="bi bi-info-circle"></i>
+            Công cụ hỗ trợ nghiên cứu, không thay thế chẩn đoán của bác sĩ.
+        </div>
+    </div>
+
+    <div class="landing-visual">
+        <div class="landing-image-card">
+            <div class="landing-heart">
+                <i class="bi bi-heart-pulse-fill"></i>
+            </div>
+            <h3>Stroke Prediction</h3>
+            <p>Quan tâm sức khỏe mỗi ngày</p>
+            <div class="landing-wave">
+                <i class="bi bi-activity"></i>
+            </div>
+            <div class="landing-feature-row">
+                <span><i class="bi bi-check-circle-fill"></i> Theo dõi sức khỏe</span>
+                <span><i class="bi bi-check-circle-fill"></i> Hỗ trợ dự đoán</span>
+                <span><i class="bi bi-check-circle-fill"></i> Kiến thức phòng ngừa</span>
+            </div>
+        </div>
+        <div class="landing-decoration decoration-one"></div>
+        <div class="landing-decoration decoration-two"></div>
+    </div>
+</section>
+
+<section class="landing-features" id="features">
+    <div class="landing-section-heading">
+        <span>CHỨC NĂNG NỔI BẬT</span>
+        <h2>Chăm sóc sức khỏe toàn diện</h2>
+        <p>Các công cụ hỗ trợ người dùng tìm hiểu và theo dõi nguy cơ đột quỵ.</p>
+    </div>
+
+    <div class="landing-feature-grid">
+        <div class="landing-feature-card">
+            <i class="bi bi-activity"></i>
+            <h3>Dự đoán nguy cơ</h3>
+            <p>Phân tích thông tin sức khỏe bằng mô hình học máy đã được tích hợp.</p>
+        </div>
+
+        <div class="landing-feature-card">
+            <i class="bi bi-clock-history"></i>
+            <h3>Lịch sử dự đoán</h3>
+            <p>Lưu trữ và xem lại các lần nhập thông tin, kết quả phân tích.</p>
+        </div>
+
+        <div class="landing-feature-card">
+            <i class="bi bi-chat-heart"></i>
+            <h3>Trợ lý sức khỏe</h3>
+            <p>Tra cứu kiến thức cơ bản và thông tin phòng ngừa đột quỵ.</p>
+        </div>
+
+        <div class="landing-feature-card">
+            <i class="bi bi-journal-medical"></i>
+            <h3>Kiến thức y tế</h3>
+            <p>Tìm hiểu dấu hiệu nhận biết và cách phòng ngừa đột quỵ.</p>
+        </div>
+    </div>
+</section>
+
+
+<section class="landing-about" id="about">
+    <div>
+        <span>VỀ Stroke Prediction</span>
+        <h2>Hiểu biết hôm nay, chủ động bảo vệ ngày mai</h2>
+    </div>
+
+    <p>
+        Stroke Prediction là sản phẩm nghiên cứu ứng dụng học máy trong
+        hỗ trợ phân tích các yếu tố nguy cơ đột quỵ. Website cung cấp
+        công cụ nhập thông tin sức khỏe, tham khảo kết quả dự đoán,
+        theo dõi lịch sử và tìm hiểu kiến thức phòng ngừa.
+        Hệ thống không thay thế việc thăm khám hoặc chẩn đoán
+        của nhân viên y tế.
+    </p>
+</section>
+
+
+<footer class="landing-footer">
+    © 2026 Stroke Preiction. Hệ thống hỗ trợ dự đoán nguy cơ đột quỵ.
+</footer>
+
+</body>
+</html>

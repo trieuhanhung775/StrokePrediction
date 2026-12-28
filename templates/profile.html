@@ -1,0 +1,477 @@
+
+{% extends "base.html" %}
+
+{% block title %}Hồ sơ cá nhân | Stroke Prediction{% endblock %}
+{% block page_heading %}Hồ sơ cá nhân{% endblock %}
+
+{% block content %}
+
+<!-- GIỚI THIỆU -->
+<div class="profile-hero">
+    <div>
+        <span class="eyebrow">TÀI KHOẢN CỦA BẠN</span>
+        <h2>Thông tin cá nhân</h2>
+        <p>Quản lý và cập nhật thông tin tài khoản Stroke Prediction</p>
+    </div>
+
+    <div class="profile-hero-icon">
+        <i class="bi bi-person-circle"></i>
+    </div>
+</div>
+
+<div class="profile-layout">
+
+    <!-- THÔNG TIN TÀI KHOẢN -->
+    <div class="content-card profile-card">
+
+        <div class="profile-heading">
+            <div class="profile-avatar">
+                {{ current_user.name[:1]|upper }}
+            </div>
+
+            <div class="profile-heading-info">
+                <h3>{{ current_user.name }}</h3>
+                <p>Thành viên Stroke Prediction</p>
+                <span class="profile-status">
+                    <i class="bi bi-patch-check-fill"></i>
+                    Tài khoản đã đăng ký
+                </span>
+            </div>
+        </div>
+
+        <div class="profile-divider"></div>
+
+        <div class="profile-section-title">
+            <i class="bi bi-person-lines-fill"></i>
+            <h4>Thông tin tài khoản</h4>
+        </div>
+
+        <form method="POST" action="{{ url_for('profile') }}">
+
+            <div class="mb-4">
+                <label for="name" class="form-label">
+                    Họ và tên
+                </label>
+
+                <div class="profile-input-wrap">
+                    <i class="bi bi-person"></i>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        class="form-control"
+                        value="{{ current_user.name }}"
+                        placeholder="Nhập họ và tên"
+                        maxlength="120"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="email" class="form-label">
+                    Địa chỉ email
+                </label>
+
+                <div class="profile-input-wrap">
+                    <i class="bi bi-envelope"></i>
+                    <input
+                        type="email"
+                        id="email"
+                        class="form-control"
+                        value="{{ current_user.email }}"
+                        disabled
+                    >
+                    <span class="profile-lock">
+                        <i class="bi bi-lock-fill"></i>
+                    </span>
+                </div>
+
+                <small class="profile-hint">
+                    Email đăng ký hiện không thể chỉnh sửa tại đây.
+                </small>
+            </div>
+
+            <div class="profile-actions">
+                <button type="submit" class="btn btn-primary profile-save">
+                    <i class="bi bi-check2-circle me-2"></i>
+                    Lưu thay đổi
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- THẺ THÔNG TIN -->
+    <div class="profile-side">
+
+        <div class="content-card profile-info-card">
+            <div class="profile-info-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+            <h4>Bảo mật tài khoản</h4>
+
+            <p>
+                Không chia sẻ mật khẩu hoặc thông tin đăng nhập
+                với người khác để bảo vệ tài khoản của bạn.
+            </p>
+        </div>
+
+        <div class="content-card profile-info-card">
+            <div class="profile-info-icon green-info-icon">
+                <i class="bi bi-clipboard2-pulse"></i>
+            </div>
+
+            <h4>Lịch sử dự đoán</h4>
+
+            <p>
+                Các kết quả dự đoán được lưu lại để bạn có thể
+                xem và theo dõi trong mục lịch sử.
+            </p>
+
+            <a href="{{ url_for('history') }}" class="profile-link">
+                Xem lịch sử
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="content-card profile-info-card">
+            <div class="profile-info-icon orange-info-icon">
+                <i class="bi bi-gear"></i>
+            </div>
+
+            <h4>Cài đặt tài khoản</h4>
+
+            <p>
+                Quản lý các tùy chọn và thiết lập tài khoản
+                trong hệ thống Stroke Care.
+            </p>
+
+            <a href="{{ url_for('settings') }}" class="profile-link">
+                Đi đến cài đặt
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="profile-disclaimer">
+    <i class="bi bi-info-circle"></i>
+    <span>
+        Thông tin tài khoản chỉ phục vụ việc quản lý và sử dụng
+        hệ thống Stroke Prediction.
+    </span>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.profile-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 30px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #eaf3ff, #f6f9ff);
+}
+
+.profile-hero .eyebrow {
+    color: #2675d8;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.profile-hero h2 {
+    margin: 10px 0;
+    color: #263d56;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.profile-hero p {
+    margin: 0;
+    color: #718197;
+    font-size: 14px;
+}
+
+.profile-hero-icon {
+    width: 75px;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 18px;
+    background: #fff;
+    color: #2675d8;
+    font-size: 40px;
+}
+
+.profile-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr);
+    gap: 22px;
+    margin-top: 25px;
+    align-items: start;
+}
+
+.profile-card {
+    padding: 28px;
+}
+
+.profile-heading {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.profile-avatar {
+    width: 75px;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #2675d8, #65a3ec);
+    color: #fff;
+    font-size: 30px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.profile-heading-info h3 {
+    margin: 0 0 6px;
+    color: #263d56;
+    font-size: 21px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.profile-heading-info p {
+    margin: 0 0 7px;
+    color: #8291a5;
+    font-size: 13px;
+}
+
+.profile-status {
+    color: #21966f;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.profile-divider {
+    height: 1px;
+    margin: 25px 0;
+    background: #edf1f5;
+}
+
+.profile-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    color: #2675d8;
+}
+
+.profile-section-title h4 {
+    margin: 0;
+    color: #344a60;
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.profile-input-wrap {
+    position: relative;
+}
+
+.profile-input-wrap > i:first-child {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    z-index: 1;
+    color: #8291a5;
+    transform: translateY(-50%);
+}
+
+.profile-input-wrap .form-control {
+    min-height: 48px;
+    padding: 10px 42px;
+    border: 1px solid #e2e9f1;
+    border-radius: 9px;
+    color: #344a60;
+    font-size: 14px;
+}
+
+.profile-input-wrap .form-control:focus {
+    border-color: #2675d8;
+    box-shadow: 0 0 0 3px rgba(38, 117, 216, 0.1);
+}
+
+.profile-input-wrap .form-control:disabled {
+    background: #f5f7fa;
+    color: #8291a5;
+    opacity: 1;
+}
+
+.profile-lock {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    color: #9aa9b9;
+    transform: translateY(-50%);
+}
+
+.profile-hint {
+    display: block;
+    margin-top: 8px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.profile-actions {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 25px;
+}
+
+.profile-save {
+    min-height: 45px;
+    padding: 10px 22px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.profile-side {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.profile-info-card {
+    padding: 21px;
+}
+
+.profile-info-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 13px;
+    border-radius: 12px;
+    background: #eaf3ff;
+    color: #2675d8;
+    font-size: 21px;
+}
+
+.green-info-icon {
+    background: #e9f8f1;
+    color: #239b70;
+}
+
+.orange-info-icon {
+    background: #fff2e6;
+    color: #df8a36;
+}
+
+.profile-info-card h4 {
+    margin-bottom: 8px;
+    color: #344a60;
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.profile-info-card p {
+    margin: 0;
+    color: #8291a5;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.profile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 13px;
+    color: #2675d8;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.profile-link:hover {
+    color: #155fb9;
+}
+
+.profile-disclaimer {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    background: #f5f8fc;
+    color: #718197;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.profile-disclaimer i {
+    margin-top: 3px;
+    color: #6485a8;
+}
+
+@media (max-width: 900px) {
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-side {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .profile-hero {
+        padding: 22px;
+    }
+
+    .profile-hero h2 {
+        font-size: 23px;
+    }
+
+    .profile-hero-icon {
+        width: 55px;
+        height: 55px;
+        font-size: 29px;
+    }
+
+    .profile-card {
+        padding: 20px;
+    }
+
+    .profile-side {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+    }
+
+    .profile-heading-info h3 {
+        font-size: 18px;
+    }
+}
+</style>
+{% endblock %}
